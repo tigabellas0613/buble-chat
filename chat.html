@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SongChat ID - Her 😍</title>
+  <style>
+    /* Gaya dasar halaman dan latar hitam di luar layar ponsel */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #050608;
+      color: #17212b;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* Bingkai ponsel jadul berukuran 390 x 844 piksel */
+    .wadah-halaman {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 100%;
+    }
+
+    .ponsel {
+      width: min(100vw, 390px);
+      height: 100dvh;
+      max-height: 844px;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 7px solid #252a30;
+      border-radius: 38px;
+      background: #dce8f0;
+      box-shadow: 0 0 0 2px #59616a, 0 18px 55px #000;
+    }
+
+    /* Bar status berisi nama aplikasi, jam, dan baterai */
+    .status {
+      height: 34px;
+      flex: 0 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
+      background: #dce5eb;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .info-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Header percakapan bergaya biru abu-abu */
+    .header-chat {
+      height: 58px;
+      flex: 0 0 58px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 12px;
+      border-top: 1px solid #aebdc8;
+      border-bottom: 1px solid #96a9b8;
+      background: linear-gradient(#c5d5e0, #aebfcb);
+    }
+
+    .tombol-header {
+      padding: 7px 9px;
+      border: 1px solid #91a6b5;
+      border-radius: 7px;
+      background: linear-gradient(#f7fafb, #dce6ec);
+      color: #315a78;
+      font-size: 13px;
+      font-weight: 700;
+      text-shadow: 0 1px #fff;
+      box-shadow: 0 1px 2px #718493;
+    }
+
+    .tombol-header:last-child {
+      justify-self: end;
+    }
+
+    .nama-kontak {
+      color: #263d4f;
+      font-size: 16px;
+      font-weight: 700;
+      text-shadow: 0 1px #eef4f7;
+    }
+
+    /* Area pesan kosong sebelum lirik mulai diputar */
+    #chat {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow-y: auto;
+      padding: 18px 12px;
+      background: #d7e8f2;
+      background-image: linear-gradient(#d7e8f2, #cfe2ed);
+      scroll-behavior: smooth;
+    }
+
+    /* Bentuk dan animasi untuk semua bubble percakapan */
+    .bubble {
+      max-width: 82%;
+      padding: 9px 12px 8px;
+      border: 1px solid #b5c1c8;
+      border-radius: 15px;
+      box-shadow: 0 1px 2px #8297a4;
+      animation: muncul 650ms ease-out both;
+      overflow-wrap: anywhere;
+    }
+
+    .bubble.aku {
+      align-self: flex-end;
+      border-color: #3478ad;
+      background: linear-gradient(#67a9dc, #438bc5);
+      color: #fff;
+    }
+
+    .bubble.dia {
+      align-self: flex-start;
+      background: linear-gradient(#fff, #edf1f3);
+      color: #202a31;
+    }
+
+    .teks-inggris {
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    /* Terjemahan kecil dan miring di bawah lirik */
+    .arti {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-style: italic;
+      line-height: 1.3;
+      opacity: 0.88;
+    }
+
+    @keyframes muncul {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.94);
+      }
+      70% {
+        transform: translateY(-2px) scale(1.015);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Kotak penulisan pesan dan tombol kamera/kirim */
+    .form-pesan {
+      height: 62px;
+      flex: 0 0 62px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-top: 1px solid #b4c2cb;
+      background: #e8eef2;
+    }
+
+    .tombol-kamera {
+      width: 34px;
+      height: 36px;
+      display: grid;
+      flex: 0 0 34px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #536e80;
+    }
+
+    .tombol-kamera svg {
+      width: 23px;
+      height: 23px;
+      fill: currentColor;
+    }
+
+    .input-pesan {
+      min-width: 0;
+      height: 36px;
+      flex: 1;
+      padding: 0 11px;
+      border: 1px solid #aab8c1;
+      border-radius: 8px;
+      background: #fff;
+      color: #111;
+      font-size: 13px;
+      box-shadow: inset 0 1px 2px #d1d8dc;
+    }
+
+    .tombol-kirim,
+    .tombol-play {
+      border: 1px solid #286a9c;
+      background: linear-gradient(#67a9dc, #347db6);
+      color: #fff;
+      font-weight: 700;
+      text-shadow: 0 1px #265d85;
+      box-shadow: 0 2px 3px #0005;
+      cursor: pointer;
+    }
+
+    .tombol-kirim {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    /* Tombol PLAY tetap terlihat di sudut layar, di luar bingkai ponsel */
+    .tombol-play {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 9999;
+      min-width: 112px;
+      padding: 11px 22px;
+      border: 1px solid #fff;
+      border-radius: 20px;
+      background: #fff;
+      color: #24577a;
+      font-size: 14px;
+      text-shadow: none;
+      letter-spacing: 1px;
+    }
+
+    .tombol-kirim:hover,
+    .tombol-play:hover {
+      filter: brightness(1.08);
+    }
+
+    .tombol-kirim:focus-visible,
+    .tombol-play:focus-visible,
+    .tombol-header:focus-visible,
+    .tombol-kamera:focus-visible,
+    .input-pesan:focus-visible {
+      outline: 2px solid #ffd45c;
+      outline-offset: 2px;
+    }
+
+    /* Layar ponsel memenuhi lebar viewport pada perangkat kecil */
+    @media (max-width: 390px) {
+      body {
+        align-items: flex-start;
+      }
+
+      .wadah-halaman {
+        height: 100dvh;
+        gap: 0;
+      }
+
+      .ponsel {
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wadah-halaman">
+    <section class="ponsel" aria-label="Layar chat SongChat ID">
+      <!-- Bar status: nama aplikasi, waktu, dan persentase baterai -->
+      <div class="status">
+        <span>SongChat ID</span>
+        <div class="info-status">
+          <span>20.23</span>
+          <span aria-label="Baterai 100 persen">100% ▰</span>
+        </div>
+      </div>
+
+      <!-- Header percakapan dengan tombol navigasi dan panggilan -->
+      <header class="header-chat">
+        <button class="tombol-header" type="button">Reality club</button>
+        <div class="nama-kontak">Her 😍</div>
+        <button class="tombol-header" type="button">Call</button>
+      </header>
+
+      <!-- Bubble lirik akan ditambahkan ke area ini oleh JavaScript -->
+      <section id="chat" aria-live="polite" aria-label="Percakapan"></section>
+
+      <!-- Form pesan sederhana di bagian bawah layar -->
+      <form class="form-pesan" id="form-pesan">
+        <button class="tombol-kamera" type="button" aria-label="Kamera">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 4 7.5 6H5a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-2.5L15 4H9Zm3 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>
+          </svg>
+        </button>
+        <input class="input-pesan" id="input-pesan" type="text" placeholder="Text Message" aria-label="Text Message">
+        <button class="tombol-kirim" type="submit">Send</button>
+      </form>
+    </section>
+
+    <!-- Tombol untuk memulai atau mengulang tampilan lirik -->
+    <button class="tombol-play" id="tombol-play" type="button">▶ PLAY</button>
+  </main>
+
+  <script>
+    // Daftar lirik dan waktu kemunculannya dalam detik; ubah bagian ini untuk mengganti lirik.
+    let lirik = [
+  { dari: "dia", inggris: "The same song on repeat 🎧", arti: "Lagu yang sama, diulang terus", detik: 0 },
+  { dari: "aku", inggris: "You can call me anything you want", arti: "Kamu boleh panggil aku apa aja yang kamu mau", detik: 3 },
+  { dari: "dia", inggris: "It's fine by me 🥹", arti: "Aku sih nggak apa-apa", detik: 6 },
+  { dari: "dia", inggris: "Number two out of three", arti: "Nomor dua dari tiga", detik: 8 },
+  { dari: "aku", inggris: "He says that it's his favorite", arti: "Katanya, itu favoritnya", detik: 11 },
+  { dari: "dia", inggris: "And I can't disagree ❤️", arti: "Dan aku nggak bisa nggak setuju", detik: 14 }
+];
+    // Ambil elemen halaman yang dipakai untuk menampilkan dan mengirim pesan.
+    const areaChat = document.getElementById("chat");
+    const tombolPlay = document.getElementById("tombol-play");
+    const formPesan = document.getElementById("form-pesan");
+    const inputPesan = document.getElementById("input-pesan");
+    let sesiPutar = 0;
+
+    // Buat bubble dengan lirik utama dan arti kecil di bawahnya.
+    function tambahBubble(pesan) {
+      const bubble = document.createElement("article");
+      bubble.className = `bubble ${pesan.dari}`;
+
+      const teksInggris = document.createElement("div");
+      teksInggris.className = "teks-inggris";
+      teksInggris.textContent = pesan.inggris;
+
+      const teksArti = document.createElement("small");
+      teksArti.className = "arti";
+      teksArti.textContent = pesan.arti;
+
+      bubble.append(teksInggris, teksArti);
+      areaChat.appendChild(bubble);
+      areaChat.scrollTop = areaChat.scrollHeight;
+    }
+
+    // Tunggu sebentar sambil memastikan sesi PLAY belum dimulai ulang.
+    async function tunggu(ms, sesi) {
+      await new Promise((selesai) => window.setTimeout(selesai, ms));
+      return sesi === sesiPutar;
+    }
+
+    // Putar lirik berurutan; nilai detik tetap menjadi waktu target sejak PLAY ditekan.
+    async function putarLirik() {
+      const sesi = ++sesiPutar;
+      const waktuMulai = Date.now();
+      areaChat.replaceChildren();
+      inputPesan.value = "";
+      inputPesan.placeholder = "Text Message";
+
+      for (const pesan of lirik) {
+        const sisaWaktu = Math.max(0, waktuMulai + pesan.detik * 1000 - Date.now());
+        if (sisaWaktu > 0 && !(await tunggu(sisaWaktu, sesi))) return;
+        if (sesi !== sesiPutar) return;
+
+        if (pesan.dari === "aku") {
+          inputPesan.placeholder = "";
+          inputPesan.value = "";
+
+          for (const huruf of pesan.inggris) {
+            if (sesi !== sesiPutar) return;
+            inputPesan.value += huruf;
+            if (!(await tunggu(40, sesi))) return;
+          }
+
+          if (!(await tunggu(300, sesi))) return;
+          tambahBubble(pesan);
+          inputPesan.value = "";
+          inputPesan.placeholder = "Text Message";
+        } else {
+          const indikator = document.createElement("article");
+          indikator.className = "bubble dia";
+          indikator.textContent = "...";
+          areaChat.appendChild(indikator);
+          areaChat.scrollTop = areaChat.scrollHeight;
+
+          if (!(await tunggu(800, sesi))) return;
+          indikator.remove();
+          tambahBubble(pesan);
+        }
+      }
+    }
+
+    // Tombol PLAY memulai ulang urutan lirik dari awal.
+    tombolPlay.addEventListener("click", putarLirik);
+
+    // Pesan yang diketik pengguna juga tampil sebagai bubble di sisi kanan.
+    formPesan.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const teks = inputPesan.value.trim();
+      if (!teks) return;
+
+      tambahBubble({ dari: "aku", inggris: teks, arti: "Pesan teks" });
+      inputPesan.value = "";
+      inputPesan.focus();
+    });
+  </script>
+</body>
+</html>
